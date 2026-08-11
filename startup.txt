@@ -1,7 +1,0 @@
-cd C:\project\FASTAPI
-
-uv init
-
-uv add fastapi uvicorn
-
-uv run uvicorn main:app --reload
