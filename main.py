@@ -4,6 +4,7 @@ from router import auth
 from typing import Annotated
 from sqlalchemy.orm import Session
 from pydantic import BaseModel,Field
+from router.auth import get_current_user
 from fastapi import FastAPI,Depends,status
 from database import Base, engine,SessionLocal
 app = FastAPI()
@@ -24,6 +25,7 @@ def get_db_connection():
 
 
 db_connection_injection=Annotated[Session,Depends(get_db_connection)]
+verify_user=Annotated[dict,Depends(get_current_user)]
 
 
 class Todo(BaseModel):
@@ -39,8 +41,8 @@ def get_all_todos(db:db_connection_injection):
 
 
 @app.post("/todos/add",status_code=status.HTTP_201_CREATED)
-def add_todos(db:db_connection_injection,todo_request:Todo):
-    new_todo=Todos(**todo_request.model_dump())
+def add_todos(user:verify_user,db:db_connection_injection,todo_request:Todo):
+    new_todo=Todos(**todo_request.model_dump(),owner=user.get('id'))
 
     db.add(new_todo)
     db.commit()
